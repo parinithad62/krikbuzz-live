@@ -1,0 +1,21 @@
+# Krikbuzz Live
+
+Real-time cricket match centre with AI commentary, predictions and fan chat.
+
+## Stack
+NestJS (API + WebSocket), React (Vite), Postgres
+
+## Setup
+Coming soon.
+
+## Feature status
+- [x] Health endpoint
+- [ ] Auth and roles
+- [ ] Live feed
+- [ ] Realtime WebSocket
+- [ ] Predictions
+- [ ] Fan chat
+- [ ] AI commentary and Ask the match
+
+## AI usage log
+- 21 Dec: Used an AI assistant to plan the architecture.
