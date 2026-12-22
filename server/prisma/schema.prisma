@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(FAN)
+  createdAt    DateTime @default(now())
+}
+
+model Match {
+  id        String   @id
+  title     String
+  teamA     String
+  teamB     String
+  status    String   @default("live")
+  createdAt DateTime @default(now())
+  balls     Ball[]
+}
+
+model Ball {
+  id         Int      @id @default(autoincrement())
+  matchId    String
+  match      Match    @relation(fields: [matchId], references: [id])
+  seq        Int
+  innings    Int
+  over       Int
+  ballInOver Int
+  batter     String
+  bowler     String
+  runs       Int      @default(0)
+  extras     Int      @default(0)
+  extraType  String?
+  isLegal    Boolean  @default(true)
+  isWicket   Boolean  @default(false)
+  wicketType String?
+  commentary String?
+  createdAt  DateTime @default(now())
+
+  @@unique([matchId, seq])
+}
