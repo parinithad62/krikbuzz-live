@@ -19,3 +19,4 @@ Coming soon.
 
 ## AI usage log
 - 21 Dec: Used an AI assistant to plan the architecture.
+- 22 Dec: Designed the Prisma data model (users, matches, balls).
