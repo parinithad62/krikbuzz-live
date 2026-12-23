@@ -18,5 +18,6 @@ Coming soon.
 - [ ] AI commentary and Ask the match
 
 ## AI usage log
-- 21 Dec: Used an AI assistant to plan the architecture.
+- 21 Dec: Planned the architecture.
 - 22 Dec: Designed the Prisma data model (users, matches, balls).
+- 23 Dec: Written the health endpoint e2e test.
