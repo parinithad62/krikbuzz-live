@@ -24,5 +24,5 @@ Coming soon.
 - 21 Dec: Planned the architecture.
 - 22 Dec: Designed the Prisma data model (users, matches, balls).
 - 23 Dec: Written the health endpoint e2e test.
-- 23 Dec: An AI assistant generated the backend code for auth, the ball simulator, the matches/balls API and the WebSocket hub with replay, plus unit and contract tests.
-- 24 Dec: An AI assistant generated predictions/leaderboard, fan chat with rate limiting and moderation, AI commentary and Ask the match, with unit and contract tests.
+- 23 Dec: Generated the backend code for auth, the ball simulator, the matches/balls API and the WebSocket hub with replay, plus unit and contract tests.
+- 24 Dec: Generated predictions/leaderboard, fan chat with rate limiting and moderation, AI commentary and Ask the match, with unit and contract tests.
