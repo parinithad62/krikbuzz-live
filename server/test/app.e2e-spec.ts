@@ -102,4 +102,76 @@ describe('API contract (e2e)', () => {
     const seqs = res.body.balls.map((b: { seq: number }) => b.seq);
     expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
   });
+
+  it('predictions: accepts one per over, rejects duplicates and bad buckets', async () => {
+    const balls = await app.get(PrismaService).ball.findFirst({
+      where: { matchId: 'demo' },
+      orderBy: { seq: 'desc' },
+    });
+    const innings = (balls?.innings ?? 1) + 1; // next innings: no ball bowled yet
+    const server = app.getHttpServer();
+    const auth = { Authorization: `Bearer ${fanToken}` };
+
+    await request(server)
+      .post('/api/matches/demo/predictions')
+      .set(auth)
+      .send({ innings, over: 0, bucket: '6-10' })
+      .expect(201);
+    await request(server)
+      .post('/api/matches/demo/predictions')
+      .set(auth)
+      .send({ innings, over: 0, bucket: '0-5' })
+      .expect(409);
+    await request(server)
+      .post('/api/matches/demo/predictions')
+      .set(auth)
+      .send({ innings, over: 1, bucket: '7' })
+      .expect(400);
+    await request(server)
+      .post('/api/matches/demo/predictions')
+      .send({ innings, over: 1, bucket: '0-5' })
+      .expect(401);
+  });
+
+  it('GET /api/matches/demo/leaderboard returns a list', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/matches/demo/leaderboard')
+      .expect(200);
+    expect(Array.isArray(res.body.leaderboard)).toBe(true);
+  });
+
+  it('chat: posts, blocks abuse with 422, rate limits with 429', async () => {
+    const server = app.getHttpServer();
+    const auth = { Authorization: `Bearer ${fanToken}` };
+    await request(server)
+      .post('/api/matches/demo/chat')
+      .set(auth)
+      .send({ text: 'What a game!' })
+      .expect(201);
+    await request(server)
+      .post('/api/matches/demo/chat')
+      .set(auth)
+      .send({ text: 'you are an idiot' })
+      .expect(422);
+    // 2 used so far; 3 more allowed, then the 6th in 10 s is rejected.
+    for (let i = 0; i < 3; i++) {
+      await request(server)
+        .post('/api/matches/demo/chat')
+        .set(auth)
+        .send({ text: `msg ${i}` });
+    }
+    await request(server)
+      .post('/api/matches/demo/chat')
+      .set(auth)
+      .send({ text: 'one too many' })
+      .expect(429);
+  });
+
+  it('ask: returns an answer string', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/matches/demo/ask')
+      .send({ question: 'Who is the top scorer?' })
+      .expect(200);
+    expect(res.body.answer).toEqual(expect.any(String));
+  });
 });

@@ -11,6 +11,7 @@ import { WsHub } from '../realtime/ws-hub.service';
 import { buildScoreboard, gameInnings } from '../matches/scoreboard';
 import {
   applyBall,
+  BALLS_PER_OVER,
   BallData,
   generateBall,
   InningsState,
@@ -23,7 +24,14 @@ export const DEMO_MATCH_ID = 'demo';
 // Must be at most 3000 ms (the spec says at least one ball every 3 seconds).
 const INTERVAL_MS = Math.min(Number(process.env.SIM_INTERVAL_MS ?? 2500), 3000);
 
-type BallListener = (ball: Ball) => void;
+// Extra facts about a ball that listeners need (e.g. to score predictions).
+export interface BallEvent {
+  ball: Ball;
+  overComplete: boolean; // this ball ended an over (6th legal ball, or the innings ended)
+  inningsComplete: boolean;
+}
+
+type BallListener = (event: BallEvent) => void;
 
 // Drives the always-live demo match: one ball every INTERVAL_MS, forever.
 // Order for every ball: save to database -> then publish to fans.
@@ -104,9 +112,18 @@ export class SimulatorService
       this.state = applyBall(this.state, data);
       this.lastSeq = ball.seq;
       this.hub.publishBall(DEMO_MATCH_ID, toBallMessage(ball));
+
+      const inningsComplete = isInningsComplete(this.state);
+      const event: BallEvent = {
+        ball,
+        inningsComplete,
+        overComplete:
+          inningsComplete ||
+          (data.isLegal && this.state.legalBalls % BALLS_PER_OVER === 0),
+      };
       for (const listener of this.listeners) {
         try {
-          listener(ball);
+          listener(event);
         } catch (err) {
           this.logger.error(`ball listener failed: ${err}`);
         }

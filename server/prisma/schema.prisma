@@ -14,22 +14,26 @@ enum Role {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id           String        @id @default(uuid())
+  email        String        @unique
   passwordHash String
   name         String
-  role         Role     @default(FAN)
-  createdAt    DateTime @default(now())
+  role         Role          @default(FAN)
+  createdAt    DateTime      @default(now())
+  predictions  Prediction[]
+  chats        ChatMessage[]
 }
 
 model Match {
-  id        String   @id
-  title     String
-  teamA     String
-  teamB     String
-  status    String   @default("live")
-  createdAt DateTime @default(now())
-  balls     Ball[]
+  id          String        @id
+  title       String
+  teamA       String
+  teamB       String
+  status      String        @default("live")
+  createdAt   DateTime      @default(now())
+  balls       Ball[]
+  predictions Prediction[]
+  chats       ChatMessage[]
 }
 
 model Ball {
@@ -52,4 +56,34 @@ model Ball {
   createdAt  DateTime @default(now())
 
   @@unique([matchId, seq])
+}
+
+// One prediction per fan per over (enforced by the unique constraint).
+// bucket: "0-5", "6-10" or "11+". points is null until the over is scored.
+model Prediction {
+  id        Int      @id @default(autoincrement())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  innings   Int
+  over      Int
+  bucket    String
+  points    Int?
+  createdAt DateTime @default(now())
+
+  @@unique([matchId, userId, innings, over])
+  @@index([matchId, innings, over])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  matchId   String
+  match     Match    @relation(fields: [matchId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([matchId, createdAt])
 }
