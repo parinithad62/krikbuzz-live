@@ -114,9 +114,9 @@ npm run test:e2e    # contract tests against a real database: health, auth, role
 
 This project was built with heavy help from an AI assistant (allowed by the challenge rules). What it did, by day:
 
-- 21 Dec: Used an AI assistant to plan the architecture and to guide the project setup (NestJS, React, Neon, Groq).
+- 21 Dec: Planned the architecture and to guide the project setup (NestJS, React, Neon, Groq).
 - 22 Dec: An AI assistant designed the Prisma data model (users, matches, balls).
-- 23 Dec: An AI assistant wrote the health endpoint e2e test, then generated the backend code for auth, the ball simulator, the matches/balls API and the WebSocket hub with replay, plus unit and contract tests.
-- 24 Dec: An AI assistant generated predictions/leaderboard, fan chat with rate limiting and moderation, AI commentary and Ask the match, with unit and contract tests.
-- 25 Dec: An AI assistant generated the React live scoreboard and ball-by-ball feed with auto-reconnect, and the login, predictions, leaderboard, chat, Ask and admin panels.
-- 27 Dec: An AI assistant fixed the LLM model and quota handling, a shutdown hang, added the scoreboard cache and wrote README.md and ARCHITECTURE.md. Deployment on Render was done step by step with its guidance.
+- 23 Dec: Wrote the health endpoint e2e test, then generated the backend code for auth, the ball simulator, the matches/balls API and the WebSocket hub with replay, plus unit and contract tests.
+- 24 Dec: Made predictions/leaderboard, fan chat with rate limiting and moderation, AI commentary and Ask the match, with unit and contract tests.
+- 25 Dec: Made the React live scoreboard and ball-by-ball feed with auto-reconnect, and the login, predictions, leaderboard, chat, Ask and admin panels.
+- 27 Dec: Fixed the LLM model and quota handling, a shutdown hang, added the scoreboard cache and wrote README.md and ARCHITECTURE.md. Deployment on Render was done step by step with its guidance. Redesigned the frontend UI (broadcast-style score strip, over-grouped commentary, mobile tabs).

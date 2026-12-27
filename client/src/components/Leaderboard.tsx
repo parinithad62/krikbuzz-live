@@ -2,24 +2,26 @@ import type { LeaderboardRow } from '../api';
 
 export function Leaderboard({ rows, userId }: { rows: LeaderboardRow[] | null; userId?: string }) {
   return (
-    <section className="card" aria-label="Leaderboard">
-      <h2>Leaderboard</h2>
+    <div className="leaderboard">
+      <h2 className="panel-title">Leaderboard</h2>
       {rows === null ? (
-        <p className="muted">Loading…</p>
+        <p className="empty">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="muted">No scored predictions yet. Be the first!</p>
+        <p className="empty">No points scored yet. Predict the next over to get on the board.</p>
       ) : (
-        <ol className="leaderboard">
+        <ol>
           {rows.map((r) => (
             <li key={r.userId} className={r.userId === userId ? 'me' : undefined}>
-              <span>
-                {r.rank}. {r.name}
+              <span className="rank">{r.rank}</span>
+              <span className="name">
+                {r.name}
+                {r.userId === userId && <small> (you)</small>}
               </span>
-              <strong>{r.points} pts</strong>
+              <span className="pts">{r.points}</span>
             </li>
           ))}
         </ol>
       )}
-    </section>
+    </div>
   );
 }

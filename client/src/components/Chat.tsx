@@ -6,12 +6,14 @@ import type { ChatMessage } from '../api';
 interface Props {
   matchId: string;
   token: string | null;
+  userId?: string;
   messages: ChatMessage[] | null;
 }
 
-export function Chat({ matchId, token, messages }: Props) {
+export function Chat({ matchId, token, userId, messages }: Props) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -22,50 +24,57 @@ export function Chat({ matchId, token, messages }: Props) {
     e.preventDefault();
     if (!token || !text.trim()) return;
     setError(null);
+    setSending(true);
     try {
       await postJson(`/api/matches/${matchId}/chat`, { text }, token);
       setText('');
     } catch (err) {
-      if (err instanceof ApiError && err.status === 422) setError('That message was blocked by moderation.');
-      else if (err instanceof ApiError && err.status === 429) setError('Slow down: max 5 messages in 10 seconds.');
-      else setError(err instanceof Error ? err.message : 'Could not send');
+      if (err instanceof ApiError && err.status === 422) setError('That message was blocked by moderation. Keep it friendly.');
+      else if (err instanceof ApiError && err.status === 429) setError("You're sending too fast. Wait a few seconds.");
+      else setError(err instanceof Error ? err.message : 'Message not sent');
+    } finally {
+      setSending(false);
     }
   };
 
   return (
-    <section className="card" aria-label="Fan chat">
-      <h2>Fan chat</h2>
+    <div className="chat">
+      <h2 className="panel-title">Fan chat</h2>
       {messages === null ? (
-        <p className="muted">Loading chat…</p>
+        <p className="empty">Loading messages…</p>
       ) : messages.length === 0 ? (
-        <p className="muted">No messages yet. Say hi!</p>
+        <p className="empty">Nobody has said anything yet. Start the conversation.</p>
       ) : (
-        <ol className="chat" ref={listRef} aria-live="polite">
+        <ol className="chat-list" ref={listRef} aria-live="polite">
           {messages.map((m) => (
-            <li key={m.id}>
-              <strong>{m.name}</strong> {m.text}
+            <li key={m.id} className={m.userId === userId ? 'msg mine' : 'msg'}>
+              <span className="msg-name">{m.userId === userId ? 'You' : m.name}</span>
+              <p>{m.text}</p>
             </li>
           ))}
         </ol>
       )}
       {token ? (
-        <form className="row" onSubmit={send}>
+        <form className="composer" onSubmit={send}>
           <label className="sr-only" htmlFor="chat-input">
-            Chat message
+            Message
           </label>
           <input
             id="chat-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={280}
-            placeholder="Say something…"
+            placeholder="Say something about the game"
+            autoComplete="off"
           />
-          <button type="submit">Send</button>
+          <button type="submit" disabled={sending || !text.trim()}>
+            Send
+          </button>
         </form>
       ) : (
-        <p className="muted small">Log in to chat.</p>
+        <p className="panel-note">Log in to join the chat.</p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-    </section>
+    </div>
   );
 }

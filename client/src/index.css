@@ -1,10 +1,31 @@
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #e8eef4;
-  background: #0b1320;
-  line-height: 1.4;
+  /* Stadium palette: floodlit concrete, scoreboard navy, team colours */
+  --paper: #e9edf2;
+  --panel: #ffffff;
+  --ink: #13233f;
+  --ink-soft: #5a6a82;
+  --rule: #d3dae4;
+  --field: #1d7a4c;
+  --blazers: #d12f3c;
+  --chargers: #e0a100;
+  --boundary: #1f5fd1;
+  --six: #6b3fd0;
+
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --text: 'Barlow', system-ui, sans-serif;
+
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
-p, h1, h2 { margin: 0; }
-:focus-visible { outline: 3px solid #4fc3f7; outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--boundary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

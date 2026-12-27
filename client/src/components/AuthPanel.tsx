@@ -29,8 +29,8 @@ export function AuthPanel({ onLogin, onSignup }: Props) {
   };
 
   return (
-    <section className="card" aria-label="Sign in">
-      <h2>{mode === 'login' ? 'Log in to predict and chat' : 'Create your fan account'}</h2>
+    <div className="auth">
+      <h2 className="panel-title">{mode === 'login' ? 'Log in to predict and chat' : 'Create your fan account'}</h2>
       <form className="form" onSubmit={submit}>
         {mode === 'signup' && (
           <label>
@@ -55,12 +55,12 @@ export function AuthPanel({ onLogin, onSignup }: Props) {
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" disabled={busy}>
-          {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Sign up'}
+          {busy ? 'One moment…' : mode === 'login' ? 'Log in' : 'Create account'}
         </button>
       </form>
       <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}>
         {mode === 'login' ? 'New here? Create an account' : 'Have an account? Log in'}
       </button>
-    </section>
+    </div>
   );
 }

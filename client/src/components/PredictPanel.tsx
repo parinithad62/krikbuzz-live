@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { postJson } from '../api';
 import type { Scoreboard } from '../api';
 
-const BUCKETS = ['0-5', '6-10', '11+'] as const;
+const BUCKETS = [
+  { value: '0-5', label: '0–5', hint: 'Tight over' },
+  { value: '6-10', label: '6–10', hint: 'Par' },
+  { value: '11+', label: '11+', hint: 'Big over' },
+] as const;
 
-// Which over can still be predicted: the next one that has not started.
+// The next over that hasn't started yet: that's the one fans can still predict.
 function nextOver(board: Scoreboard): { innings: number; over: number } {
   const current = board.innings[board.innings.length - 1];
   if (!current) return { innings: 1, over: 0 };
@@ -21,43 +25,53 @@ interface Props {
 }
 
 export function PredictPanel({ matchId, token, scoreboard, lastResult }: Props) {
-  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!scoreboard) return null;
+  if (!scoreboard) return <p className="empty">Loading the next over…</p>;
   const target = nextOver(scoreboard);
+  const key = `${target.innings}-${target.over}`;
+  const mine = picked[key];
 
   const predict = async (bucket: string) => {
     setBusy(true);
+    setError(null);
     try {
       await postJson(`/api/matches/${matchId}/predictions`, { ...target, bucket }, token);
-      setMessage({ text: `Locked in ${bucket} runs for over ${target.over + 1} (innings ${target.innings}).`, ok: true });
+      setPicked((p) => ({ ...p, [key]: bucket }));
     } catch (err) {
-      setMessage({ text: err instanceof Error ? err.message : 'Could not save prediction', ok: false });
+      setError(err instanceof Error ? err.message : 'Could not save your prediction');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="card" aria-label="Predict the next over">
-      <h2>
-        Predict over {target.over + 1}
-        <span className="muted small-inline"> · innings {target.innings}</span>
+    <div className="predict">
+      <h2 className="panel-title">
+        Over {target.over + 1}: how many runs?
       </h2>
-      <p className="muted small">How many runs will it go for? Closes when its first ball is bowled.</p>
-      <div className="buckets">
+      <p className="panel-note">
+        Picks close when the first ball of the over is bowled. 10 points for the right range, 3 for the one next to it.
+      </p>
+      <div className="buckets" role="group" aria-label={`Runs in over ${target.over + 1}`}>
         {BUCKETS.map((b) => (
-          <button key={b} type="button" disabled={busy} onClick={() => predict(b)}>
-            {b}
+          <button
+            key={b.value}
+            type="button"
+            className={mine === b.value ? 'bucket chosen' : 'bucket'}
+            aria-pressed={mine === b.value}
+            disabled={busy || Boolean(mine)}
+            onClick={() => predict(b.value)}
+          >
+            <strong>{b.label}</strong>
+            <span>{b.hint}</span>
           </button>
         ))}
       </div>
-      {message && (
-        <p className={message.ok ? 'ok' : 'error'} role="status">
-          {message.text}
-        </p>
-      )}
-      {lastResult && <p className="muted small" aria-live="polite">{lastResult}</p>}
-    </section>
+      {mine && <p className="ok" role="status">You picked {mine} for over {target.over + 1}. Good luck.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {lastResult && <p className="result" aria-live="polite">{lastResult}</p>}
+    </div>
   );
 }

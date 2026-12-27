@@ -20,6 +20,24 @@ export interface Ball {
   commentary: string | null;
 }
 
+export interface BatterLine {
+  name: string;
+  runs: number;
+  balls: number;
+  fours: number;
+  sixes: number;
+  out: boolean;
+  howOut: string | null;
+}
+
+export interface BowlerLine {
+  name: string;
+  legalBalls: number;
+  overs: string;
+  runs: number;
+  wickets: number;
+}
+
 export interface InningsSummary {
   innings: number;
   battingTeam: string;
@@ -29,6 +47,9 @@ export interface InningsSummary {
   legalBalls: number;
   overs: string;
   runRate: number;
+  extras: number;
+  batters: BatterLine[];
+  bowlers: BowlerLine[];
 }
 
 export interface Scoreboard {
@@ -79,7 +100,8 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  // Only send Content-Type with a body: plain GETs then skip the CORS preflight request.
+  const headers: Record<string, string> = init.body ? { 'Content-Type': 'application/json' } : {};
   if (token) headers.Authorization = `Bearer ${token}`;
   let res: Response;
   try {

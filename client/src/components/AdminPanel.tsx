@@ -12,21 +12,22 @@ export function AdminPanel({ matchId, token }: { matchId: string; token: string 
         { action },
         token,
       );
-      setStatus(`${res.paused ? 'Paused' : 'Running'} · last ball #${res.lastSeq}`);
+      setStatus(`${res.paused ? 'Paused' : 'Running'}. Last ball #${res.lastSeq}`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : 'Failed');
     }
   };
 
   return (
-    <section className="card" aria-label="Admin controls">
-      <h2>Admin: simulator</h2>
-      <div className="buckets">
+    <div className="admin">
+      <h2 className="panel-title">Simulator controls</h2>
+      <p className="panel-note">Admin only. A pause ends by itself after 5 minutes.</p>
+      <div className="admin-actions">
         <button type="button" onClick={() => run('pause')}>Pause</button>
         <button type="button" onClick={() => run('resume')}>Resume</button>
         <button type="button" onClick={() => run('next')}>Next ball</button>
       </div>
       {status && <p className="muted small" role="status">{status}</p>}
-    </section>
+    </div>
   );
 }
