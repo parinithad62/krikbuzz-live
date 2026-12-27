@@ -2,14 +2,19 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { toBallMessage } from '../realtime/messages';
-import { buildScoreboard, gameInnings } from './scoreboard';
+import { SimulatorService } from '../simulator/simulator.service';
+import { buildScoreboard, gameInnings, Scoreboard } from './scoreboard';
 
 @Injectable()
-export class MatchesService {
-  constructor(private readonly prisma: PrismaService) {}
+export class MatchesService implements OnModuleInit {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly simulator: SimulatorService,
+  ) {}
 
   async list() {
     const matches = await this.prisma.match.findMany({
@@ -45,8 +50,35 @@ export class MatchesService {
     return { balls: balls.map(toBallMessage) };
   }
 
+  // Scoreboard cache: computed once per new ball, then served from memory.
+  // Every fan's page asks for the scoreboard after each ball, so without this
+  // the database would get one query per fan per ball.
+  private readonly scoreboardCache = new Map<string, Promise<Scoreboard>>();
+
+  onModuleInit() {
+    this.simulator.onBall(({ ball }) =>
+      this.scoreboardCache.delete(ball.matchId),
+    );
+  }
+
+  scoreboard(id: string): Promise<Scoreboard> {
+    let cached = this.scoreboardCache.get(id);
+    if (!cached) {
+      cached = this.computeScoreboard(id);
+      this.scoreboardCache.set(id, cached);
+      cached.catch(() => this.scoreboardCache.delete(id));
+      // Safety net: never serve a cached scoreboard older than 3 seconds
+      // (e.g. on an instance that does not run the simulator).
+      setTimeout(() => {
+        if (this.scoreboardCache.get(id) === cached)
+          this.scoreboardCache.delete(id);
+      }, 3000).unref();
+    }
+    return cached;
+  }
+
   // Scoreboard of the current game, computed from the stored balls.
-  async scoreboard(id: string) {
+  private async computeScoreboard(id: string): Promise<Scoreboard> {
     const last = await this.prisma.ball.findFirst({
       where: { matchId: id },
       orderBy: { seq: 'desc' },

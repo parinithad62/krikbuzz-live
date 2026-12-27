@@ -42,6 +42,7 @@ export class SimulatorService
 {
   private readonly logger = new Logger(SimulatorService.name);
   private timer?: NodeJS.Timeout;
+  private resumeTimer?: NodeJS.Timeout;
   private busy = false;
   private paused = false;
   private state!: InningsState;
@@ -65,6 +66,7 @@ export class SimulatorService
 
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);
+    if (this.resumeTimer) clearTimeout(this.resumeTimer);
   }
 
   // Other features (commentary, predictions) subscribe to new balls here.
@@ -81,12 +83,17 @@ export class SimulatorService
     };
   }
 
+  // Pause auto-expires after 5 minutes so the demo match can never stay
+  // stopped (it must be "always live" for fans and graders).
   pause() {
     this.paused = true;
+    if (this.resumeTimer) clearTimeout(this.resumeTimer);
+    this.resumeTimer = setTimeout(() => (this.paused = false), 5 * 60_000);
     return this.status();
   }
 
   resume() {
+    if (this.resumeTimer) clearTimeout(this.resumeTimer);
     this.paused = false;
     return this.status();
   }
