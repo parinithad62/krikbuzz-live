@@ -2,16 +2,16 @@
 
 A real-time cricket match centre: a live scoreboard and ball-by-ball feed that updates for every fan in under a second, over predictions with a live leaderboard, moderated fan chat, AI commentary and "Ask the match".
 
-- **Live app:** <FRONTEND_URL>
-- **API:** <BACKEND_URL> (health check: `<BACKEND_URL>/api/health`)
+- **Live app:** https://krikbuzz-live-5kxv.onrender.com
+- **API:** https://krikbuzz-api-j01j.onrender.com (health check: `https://krikbuzz-api-j01j.onrender.com/api/health`)
 - **Architecture, data model and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Test logins
 
 | Role | Email | Password |
 |---|---|---|
-| Fan | `<FAN_EMAIL>` | `<FAN_PASSWORD>` |
-| Admin | `<ADMIN_EMAIL>` | `<ADMIN_PASSWORD>` |
+| Fan | `fan@demo.dev` | `fan12345` |
+| Admin | `parinithad62@gmail.com` | `123456789` |
 
 You can also sign up for a new fan account on the live app. Signup always creates a **fan**; the only admin is created on startup from server settings.
 
