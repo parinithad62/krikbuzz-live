@@ -78,7 +78,7 @@ export class ChatService {
         { role: 'system', content: MODERATION_SYSTEM_PROMPT },
         { role: 'user', content: text },
       ],
-      { maxTokens: 3, temperature: 0, timeoutMs: 3000 },
+      { purpose: 'moderation', maxTokens: 3, temperature: 0, timeoutMs: 5000 },
     );
     return verdict?.toUpperCase().startsWith('BLOCK') ?? false;
   }

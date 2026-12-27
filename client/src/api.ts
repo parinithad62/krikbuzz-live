@@ -26,11 +26,13 @@ export interface InningsSummary {
   bowlingTeam: string;
   runs: number;
   wickets: number;
+  legalBalls: number;
   overs: string;
   runRate: number;
 }
 
 export interface Scoreboard {
+  oversPerInnings: number;
   currentInnings: number;
   target: number | null;
   innings: InningsSummary[];
@@ -44,8 +46,59 @@ export interface MatchInfo {
   teamB: string;
 }
 
-export async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`);
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return (await res.json()) as T;
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: 'fan' | 'admin';
+}
+
+export interface ChatMessage {
+  id: number;
+  userId: string;
+  name: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  userId: string;
+  name: string;
+  points: number;
+  predictions: number;
+}
+
+// Error with the HTTP status, so the UI can show the right message (422, 429...).
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError(0, 'Network error. Check your connection.');
+  }
+  const body = (await res.json().catch(() => ({}))) as { message?: string | string[] };
+  if (!res.ok) {
+    const message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
+    throw new ApiError(res.status, message ?? `Request failed (${res.status})`);
+  }
+  return body as T;
+}
+
+export function getJson<T>(path: string, token?: string): Promise<T> {
+  return request<T>(path, {}, token);
+}
+
+export function postJson<T>(path: string, data: unknown, token?: string): Promise<T> {
+  return request<T>(path, { method: 'POST', body: JSON.stringify(data) }, token);
 }

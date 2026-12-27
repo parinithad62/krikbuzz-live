@@ -23,3 +23,21 @@
 .chip.wicket { background: #dc2626; }
 .chip.extra { background: #a16207; }
 @media (min-width: 700px) { .app { padding: 24px; } }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+button { font: inherit; border: 0; border-radius: 8px; padding: 10px 14px; background: #2563eb; color: white; cursor: pointer; min-height: 44px; }
+button:disabled { opacity: 0.6; cursor: default; }
+button.link { background: none; color: #93c5fd; padding: 6px 0; min-height: auto; text-decoration: underline; }
+input { font: inherit; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0b1320; color: inherit; min-height: 44px; }
+.form { display: grid; gap: 10px; }
+.form label { display: grid; gap: 4px; font-size: 0.9rem; }
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.ok { color: #6ee7a8; }
+.small-inline { font-size: 0.85rem; font-weight: 400; }
+.leaderboard { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.leaderboard li { display: flex; justify-content: space-between; }
+.leaderboard li.me { color: #fbbf24; }
+.chat { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; display: grid; gap: 6px; }
+.answer { margin-top: 10px; background: #0b1320; padding: 10px; border-radius: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.error { margin-top: 8px; }

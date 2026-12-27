@@ -50,7 +50,7 @@ export class AskService {
         { role: 'system', content: ASK_SYSTEM_PROMPT },
         { role: 'user', content: `FACTS:\n${facts}\n\nQUESTION: ${question}` },
       ],
-      { maxTokens: 120, temperature: 0, timeoutMs: 8000 },
+      { purpose: 'ask', maxTokens: 120, temperature: 0, timeoutMs: 8000 },
     );
 
     if (!answer)

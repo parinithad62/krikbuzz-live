@@ -1,6 +1,10 @@
 // Pure scoreboard maths from stored balls. Used by the API, the WebSocket
 // messages and "Ask the match", so every number comes from the same place.
-import { BALLS_PER_OVER, teamsFor } from '../simulator/cricket';
+import {
+  BALLS_PER_OVER,
+  OVERS_PER_INNINGS,
+  teamsFor,
+} from '../simulator/cricket';
 
 export interface BallLike {
   seq: number;
@@ -131,6 +135,7 @@ export function gameInnings(innings: number): [number, number] {
 }
 
 export interface Scoreboard {
+  oversPerInnings: number;
   currentInnings: number;
   target: number | null;
   innings: InningsSummary[];
@@ -140,13 +145,20 @@ export interface Scoreboard {
 // Scoreboard for the current game, from that game's balls (ordered by seq).
 export function buildScoreboard(balls: BallLike[]): Scoreboard {
   if (balls.length === 0) {
-    return { currentInnings: 1, target: null, innings: [], lastSeq: 0 };
+    return {
+      oversPerInnings: OVERS_PER_INNINGS,
+      currentInnings: 1,
+      target: null,
+      innings: [],
+      lastSeq: 0,
+    };
   }
   const last = balls[balls.length - 1];
   const [first, second] = gameInnings(last.innings);
   const summaries = [summarizeInnings(first, balls)];
   if (last.innings === second) summaries.push(summarizeInnings(second, balls));
   return {
+    oversPerInnings: OVERS_PER_INNINGS,
     currentInnings: last.innings,
     target: last.innings === second ? summaries[0].runs + 1 : null,
     innings: summaries,

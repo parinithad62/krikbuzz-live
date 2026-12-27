@@ -43,7 +43,12 @@ export class CommentaryService implements OnModuleInit {
           { role: 'system', content: COMMENTARY_SYSTEM_PROMPT },
           { role: 'user', content: describeBall(ball) },
         ],
-        { maxTokens: 60, temperature: 0.8, timeoutMs: 4000 },
+        {
+          purpose: 'commentary',
+          maxTokens: 60,
+          temperature: 0.8,
+          timeoutMs: 4000,
+        },
       );
     }
     if (!text) text = templateCommentary(ball);

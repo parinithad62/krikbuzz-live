@@ -57,8 +57,14 @@ export class WsHub implements OnModuleDestroy {
     }, HEARTBEAT_MS);
   }
 
+  // On shutdown, drop every open socket. Otherwise the HTTP server waits for
+  // these long-lived connections to end and Ctrl+C / restarts hang.
   onModuleDestroy() {
     if (this.heartbeat) clearInterval(this.heartbeat);
+    for (const room of this.rooms.values()) {
+      for (const client of room) client.socket.terminate();
+    }
+    this.rooms.clear();
     this.wss?.close();
   }
 

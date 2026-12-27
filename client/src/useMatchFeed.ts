@@ -10,7 +10,14 @@ const MAX_BALLS_SHOWN = 60;
 // - Remembers the last ball seq it has seen.
 // - On disconnect it reconnects with ?since=<lastSeq>, so the server replays
 //   every missed ball in order before sending live ones.
-export function useMatchFeed(matchId: string) {
+// Any WebSocket message that is not a ball (chat, leaderboard, over_result...).
+export type FeedEvent = { type: string; [key: string]: unknown };
+
+export function useMatchFeed(matchId: string, onEvent?: (event: FeedEvent) => void) {
+  const onEventRef = useRef(onEvent);
+  useEffect(() => {
+    onEventRef.current = onEvent;
+  });
   const [match, setMatch] = useState<MatchInfo | null>(null);
   const [scoreboard, setScoreboard] = useState<Scoreboard | null>(null);
   const [balls, setBalls] = useState<Ball[]>([]);
@@ -65,6 +72,8 @@ export function useMatchFeed(matchId: string) {
           refreshScore();
         } else if (msg.type === 'commentary') {
           setBalls((prev) => prev.map((b) => (b.seq === msg.seq ? { ...b, commentary: msg.text } : b)));
+        } else {
+          onEventRef.current?.(msg as FeedEvent);
         }
       };
       socket.onclose = () => {
